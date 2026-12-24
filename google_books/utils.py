@@ -65,10 +65,10 @@ def fh_date(fh: Union[str, Path]) -> Optional[str]:
 
 def shipment_date_obj(shipment_date: str) -> datetime.date:
     """
-    Converts date element of the file name into a `datetime.date` instance
+    Converts YYYYMMDD/YYMMDD string into `datetime.date` instance
 
     Args:
-        date_str: shipments date as a str in 'YYYYMMDD' format
+        shipment_date: shipments date as a str in 'YYYYMMDD' or 'YYMMDD' format
 
     Returns:
         `datetime.date` instance
@@ -84,6 +84,29 @@ def shipment_date_obj(shipment_date: str) -> datetime.date:
         raise FileNameError(
             "Given file handle has incorrectly coded date. Format should be: "
             "YYYYMMDD."
+        )
+
+
+def get_hathi_file(
+    parent_dir: str, shipment_date: datetime.date, mat_source: str, report_type: str
+) -> Path:
+    """
+    Determines path to the Hathi report.
+
+    Args:
+        shipment_date:      which corresponds to
+                            files/shipments/YYYY-MM-DD directory
+        mat_source:         source of the material (e.g. onsite, recap)
+        report_type:        type of the report: txt or xml
+    """
+    pattern = re.compile(r"^nyp_\d{8}_google_(onsite|recap)_.{13}\.(txt|xml)$")
+    shipment_folder = Path(f"{parent_dir}/{shipment_date:%Y-%m-%d}_{mat_source}/")
+    for file in shipment_folder.glob(f"*.{report_type}"):
+        if re.search(pattern, file.name):
+            return file
+    else:
+        raise GoogleBooksToolError(
+            f"Error. No Hathi report was found in given directory ({shipment_folder})."
         )
 
 

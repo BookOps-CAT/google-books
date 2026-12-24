@@ -40,7 +40,6 @@ def hathi_report(shipment_date: str, mat_source: str, parent_dir: str) -> None:
     """
     date = shipment_date_obj(shipment_date)
     shipment_dir = Path(f"{parent_dir}/{date:%Y-%m-%d}_{mat_source}")
-    source_fh = shipment_dir / f"nyp_{date:%Y%m%d}_google_{mat_source}.txt"
     success_fh = shipment_dir / f"hathi-{date:%Y%m%d}-success.csv"
     invalid_oclc_fh = shipment_dir / f"hathi-{date:%Y%m%d}-unspecified-oclc.csv"
     missing_oclc_fh = shipment_dir / f"hathi-{date:%Y%m%d}-missing-oclc.csv"
@@ -49,7 +48,6 @@ def hathi_report(shipment_date: str, mat_source: str, parent_dir: str) -> None:
     suc, inv, mis, err = parse_hathi_processing_report(
         date,
         mat_source,
-        source_fh,
         success_fh,
         invalid_oclc_fh,
         missing_oclc_fh,
@@ -188,6 +186,7 @@ def clean_candidates_sierra_export(filename: str, date: str) -> None:
 
 
 @cli.command()
+@click.argument("parent_dir", type=click.Path(), default="files/shipments")
 @click.argument("shipment_date")
 @click.argument("mat_source", type=click.Choice(MAT_SOURCES, case_sensitive=False))
 def hathi_urls(
@@ -198,17 +197,13 @@ def hathi_urls(
     on files in the shipment folder.
 
     Args:
+        parent_dir:         parent directory for the shipment folder; default is
+                            `files/shipments`
         shipment_date:      shipment_date:  date in the format YYYYMMDD
         mat_source:         material source ('onsite' or 'recap')
 
     """
-    date = shipment_date_obj(shipment_date)
-    shipment_dir = Path(f"{parent_dir}/{date:%Y-%m-%d}_{mat_source}")
-    submitted_fh = shipment_dir / f"nyp_{date:%Y%m%d}_google_{mat_source}.xml"
-    errors_fh = shipment_dir / f"nyp_{date:%Y%m%d}_google_{mat_source}_error.xml"
-    out_fh = shipment_dir / f"hathi-stub-urls_{date:%Y%m%d}_{mat_source}.mrc"
-
-    create_stub_hathi_records(submitted_fh, errors_fh, out_fh)
+    out_fh = create_stub_hathi_records(parent_dir, shipment_date, mat_source)
     click.echo(f"Stub MARC records with Hathi URLs were saved to `{out_fh}`.")
 
 

@@ -1,12 +1,14 @@
 from contextlib import nullcontext as does_not_raise
 import csv
 from datetime import date
+from pathlib import Path
 
 import pytest
 
 
 from google_books.utils import (
     get_directory,
+    get_hathi_file,
     fh_date,
     save2csv,
     shipment_date_obj,
@@ -105,3 +107,32 @@ def test_timestamp_str2date_exceptions(arg):
     with pytest.raises(GoogleBooksToolError) as exc:
         timestamp_str2date(arg)
     assert f"Error. Encountered invalid timestamp: `{arg}`." in str(exc.value)
+
+
+# @pytest.mark.parametrize(
+#     "arg1,arg2,expectation",
+#     [
+#         ("onsite", "txt", ""),
+#         # ("onsite", "xml", ""),
+#         # ("recap", "txt", ""),
+#         ("recap", "xml", ""),
+#     ],
+# )
+# def test_get_hathi_file(
+#     arg1,
+#     arg2,
+#     expectation,
+#     tmp_path,
+# ):
+#     # set up test directory and files
+#     ship_date = date(2026, 1, 31)
+#     parent_dir = tmp_path / f"shipments/{ship_date:%Y-%m-%d}_{arg1}"
+#     print(parent_dir)
+#     parent_dir.mkdir()
+
+
+#
+# result = get_hathi_file(ship_date, arg1, arg2)
+# print(result)
+
+# assert result == Path(f"{parent_dir}/shipments/2024-12-31_{mat_source}/")

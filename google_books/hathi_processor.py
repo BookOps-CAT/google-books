@@ -3,9 +3,15 @@ import csv
 import datetime
 import os
 from pathlib import Path
+import re
 
 from google_books.marc_manipulator import marcxml_reader, save2marcxml
-from google_books.utils import save2csv, shipment_date_obj, timestamp_str2date
+from google_books.utils import (
+    save2csv,
+    shipment_date_obj,
+    timestamp_str2date,
+    get_hathi_file,
+)
 
 from google_books.errors import GoogleBooksToolError
 
@@ -189,7 +195,6 @@ def get_grin_report(shipment_date: datetime.date, mat_source: str) -> Path:
 def parse_hathi_processing_report(
     date: datetime.date,
     mat_source: str,
-    source_fh: Path,
     success_fh: Path,
     invalid_oclc_fh: Path,
     missing_oclc_fh: Path,
@@ -202,7 +207,6 @@ def parse_hathi_processing_report(
     Args:
         date:               shipment date as `datetime.date` instance
         mat_source:         source of the material (e.g. onsite, recap)
-        source_fh:          path to MARCXML submitted to Hathi
         success_fh:         path for success report
         invalid_oclc_fh:    path for invalid location of OCLC # report
         missing_oclc_fh:    path for missing OCLC # report
@@ -220,6 +224,7 @@ def parse_hathi_processing_report(
     error_bibs = set()
     error_count = 0
 
+    source_fh = get_hathi_file(date, mat_source, "txt")
     with open(source_fh, "r") as file:
         for line in file.readlines():
             if "new cid =" in line:

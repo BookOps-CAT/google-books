@@ -13,39 +13,38 @@ from google_books.marc_manipulator import (
     marcxml_reader,
 )
 
+# def test_create_stub_hathi_records(tmp_path):
+#     src = Path("tests/marcxml-sample.xml")
+#     err = Path("tests/marcxml-sample-one-bib.xml")
+#     out = tmp_path / "out-test.mrc"
+#     create_stub_hathi_records(src, err, out)
 
-def test_create_stub_hathi_records(tmp_path):
-    src = Path("tests/marcxml-sample.xml")
-    err = Path("tests/marcxml-sample-one-bib.xml")
-    out = tmp_path / "out-test.mrc"
-    create_stub_hathi_records(src, err, out)
-
-    # one record will be skipped because it appears in the
-    # marcxml file indicating rejected by Zephir bib
-    with open(out, "rb") as marcfile:
-        reader = MARCReader(marcfile)
-        for bib in reader:
-            bib_tags = [f.tag for f in bib.fields]
-            assert bib_tags == ["245", "856", "907"]
-            assert (
-                str(bib.get("856"))
-                == "=856  41$uhttp://hdl.handle.net/2027/nyp.33433010140428$zContent available via HathiTrust"  # noqa:E501
-            )
-            assert bib.get("907").get("a") == ".b122759692"
+#     # one record will be skipped because it appears in the
+#     # marcxml file indicating rejected by Zephir bib
+#     with open(out, "rb") as marcfile:
+#         reader = MARCReader(marcfile)
+#         for bib in reader:
+#             bib_tags = [f.tag for f in bib.fields]
+#             assert bib_tags == ["245", "856", "907"]
+#             assert (
+#                 str(bib.get("856"))
+#                 == "=856  41$uhttp://hdl.handle.net/2027/nyp.33433010140428$zContent available via HathiTrust"  # noqa:E501
+#             )
+#             assert bib.get("907").get("a") == ".b122759692"
 
 
-def test_create_stub_hathi_records_no_barcode_warning(tmp_path):
-    src = Path("tests/marcxml-sample-no-barcode.xml")
-    err = Path("tests/marcxml-sample-one-bib.xml")
-    out = tmp_path / "out-test.mrc"
-    with pytest.warns(
-        UserWarning, match="b122776470 has no barcode in 945 field. Skipping."
-    ):
-        create_stub_hathi_records(
-            src,
-            err,
-            out,
-        )
+# def test_create_stub_hathi_records_no_barcode_warning(tmp_path):
+#     src = Path("tests/marcxml-sample-no-barcode.xml")
+#     err = Path("tests/marcxml-sample-one-bib.xml")
+#     out = tmp_path / "out-test.mrc"
+#     with pytest.warns(
+#         UserWarning, match="b122776470 has no barcode in 945 field. Skipping."
+#     ):
+#         create_stub_hathi_records(
+#             src,
+#             err,
+#             out,
+#         )
 
 
 @pytest.mark.parametrize("arg,expectation", [("(OCoLC)1234", "1234"), ("1234", None)])

@@ -5,7 +5,7 @@ import warnings
 
 from pymarc import MARCReader, Record, Field, Subfield, XMLWriter, parse_xml_to_array
 
-from google_books.utils import fh_date
+from google_books.utils import fh_date, get_hathi_file, shipment_date_obj
 
 
 def manipulate_records(source_fh: str) -> None:
@@ -133,16 +133,23 @@ def is_item_field(field: Field) -> bool:
             return False
 
 
-def create_stub_hathi_records(submitted_fh: Path, errors_fh: Path, out_fh: Path):
+def create_stub_hathi_records(parent_dir: str, shipment_date: str, mat_source: str):
     """
     Creates stub records that include only LDR, 245, 856, & 907 fields.
     Generates 856 fields with HathiTrust URLs.
     Args:
-        submitted_fh:       `pathlib.Path` path of MARCXML file submitted to Hathi
-        error_fh:           `pathlib.Path` path of Zephir's error report in MARCXML
-                            format
-        out_fh:             `pathlib.Path` path of MARC21 output file
+        parent_dir:         parent directory for the shipment folder; default is
+                            `files/shipments`
+        shipment_date:      date in the format YYYYMMDD
+        mat_source:         source of the material (e.g. onsite, recap)
     """
+    date = shipment_date_obj(shipment_date)
+    shipment_dir = Path(f"{parent_dir}/{date:%Y-%m-%d}_{mat_source}")
+    out_fh = shipment_dir / f"hathi-stub-urls_{date:%Y%m%d}_{mat_source}.mrc"
+    errors_fh = get_hathi_file(
+        date, mat_source, "xml"
+    )
+    submitted_fh = shipment_dir / f"nyp_{date:%Y%m%d}_google_{mat_source}.xml"
     if errors_fh.exists():
         invalid_bibs = get_invalid_bib_nos(errors_fh)
         print(f"Found {len(invalid_bibs)} rejected record(s) by Zephir.")
@@ -182,6 +189,7 @@ def create_stub_hathi_records(submitted_fh: Path, errors_fh: Path, out_fh: Path)
                 append2marc(stub_bib, out_fh)
 
     print(f"Output {total_out_bibs.total()} stub records.")
+    return out_fh
 
 
 def get_invalid_bib_nos(errors_fh: Path) -> list[str]:
